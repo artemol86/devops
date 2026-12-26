@@ -1,0 +1,104 @@
+artem@thinkpad-e430:~$ sudo adduser bob 
+New password: 
+BAD PASSWORD: The password is shorter than 8 characters
+Retype new password: 
+passwd: password updated successfully
+Changing the user information for bob
+Enter the new value, or press ENTER for the default
+	Full Name []: 
+	Room Number []: 
+	Work Phone []: 
+	Home Phone []: 
+	Other []: 
+Is the information correct? [Y/n] 
+
+
+artem@thinkpad-e430:~$ sudo usermod -aG sudo bob
+artem@thinkpad-e430:~$ id bob 
+uid=1002(bob) gid=1002(bob) groups=1002(bob),27(sudo),100(users)
+
+
+artem@thinkpad-e430:~$ su bob
+Password: 
+bob@thinkpad-e430:/home/artem$ cd 
+bob@thinkpad-e430:~$ pwd
+/home/bob
+bob@thinkpad-e430:~$ nano hostname-renaming.sh
+bob@thinkpad-e430:~$ chmod 700 hostname-renaming.sh 
+bob@thinkpad-e430:~$ ls -la hostname-renaming.sh 
+-rwx------ 1 bob bob 87 Dec 26 16:43 hostname-renaming.sh
+bob@thinkpad-e430:~$ cat hostname-renaming.sh 
+#!/bin/bash
+
+sudo hostnamectl set-hostname ubuntu22
+echo Your hostname is:  `hostname` 
+bob@thinkpad-e430:~$ ./hostname-renaming.sh 
+[sudo: authenticate] Password:       
+Your hostname is:
+bob@thinkpad-e430:~$ hostname 
+ubuntu22
+bob@thinkpad-e430:~$  exit
+exit
+artem@thinkpad-e430:~$ su bob
+Password: 
+bob@ubuntu22:/home/artem$ cd 
+bob@ubuntu22:~$
+
+
+bob@ubuntu22:~$ sudo apt install nginx 
+The following packages were automatically installed and are no longer required:
+  grub-pc-bin  libflashrom1  libftdi1-2  libjcat1
+Use 'sudo apt autoremove' to remove them.
+
+Installing:
+  nginx
+
+Summary:
+  Upgrading: 0, Installing: 1, Removing: 0, Not Upgrading: 0
+  Download size: 619 kB
+  Space needed: 1,633 kB / 447 GB available
+
+Get:1 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 nginx amd64 1.28.3-2ubuntu1.16 [619 kB]
+Fetched 619 kB in 1s (511 kB/s)
+Selecting previously unselected package nginx.
+(Reading database… 259650 files and directories currently installed.)
+Preparing to unpack …/nginx_1.28.3-2ubuntu1.16_amd64.deb…
+Unpacking nginx (1.28.3-2ubuntu1.16)…
+Setting up nginx (1.28.3-2ubuntu1.16)…
+Processing triggers for man-db (2.13.1-1build1)…
+bob@ubuntu22:~$ sudo systemctl is-enabled nginx 
+enabled
+bob@ubuntu22~$ sudo systemctl status nginx 
+● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
+     Active: active (running) since Sat 2026-12-26 16:44:09 EET; 24s ago
+ Invocation: 0c0840fbf58f454693b6627771fa6c5b
+       Docs: man:nginx(8)
+    Process: 25517 ExecStartPre=/usr/sbin/nginx -t -q -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+    Process: 25519 ExecStart=/usr/sbin/nginx -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+   Main PID: 25520 (nginx)
+      Tasks: 5 (limit: 18322)
+     Memory: 4.4M (peak: 5.1M)
+        CPU: 42ms
+     CGroup: /system.slice/nginx.service
+             ├─25520 "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"
+             ├─25521 "nginx: worker process"
+             ├─25522 "nginx: worker process"
+             ├─25523 "nginx: worker process"
+             └─25524 "nginx: worker process"
+
+Dec 26 16:44:09 ubuntu22 systemd[1]: Starting nginx.service - A high performance web server and a reverse proxy server...
+Dec 26 16:44:09 ubuntu22 systemd[1]: Started nginx.service - A high performance web server and a reverse proxy server.
+bob@ubuntu22:~$ sudo netstat -tlpn 
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name    
+tcp        0      0 127.0.0.1:61209         0.0.0.0:*               LISTEN      6332/python3        
+tcp        0      0 0.0.0.0:80              0.0.0.0:*               LISTEN      25520/nginx: master 
+tcp        0      0 127.0.0.1:631           0.0.0.0:*               LISTEN      21640/cupsd         
+tcp        0      0 127.0.0.54:53           0.0.0.0:*               LISTEN      849/systemd-resolve 
+tcp        0      0 0.0.0.0:8080            0.0.0.0:*               LISTEN      14713/monitorix-htt 
+tcp        0      0 127.0.0.53:53           0.0.0.0:*               LISTEN      849/systemd-resolve 
+tcp6       0      0 :::80                   :::*                    LISTEN      25520/nginx: master 
+tcp6       0      0 ::1:631                 :::*                    LISTEN      21640/cupsd         
+bob@ubuntu22:~$
+
